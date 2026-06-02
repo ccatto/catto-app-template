@@ -99,6 +99,21 @@ See the deployment section in CLAUDE.md for commands. General flow:
 3. Deploy frontend: `fly deploy` (from root)
 4. Run migrations: `npx prisma migrate deploy`
 
+## Go-Live Checklist
+
+Things to remember once your fork is deployed to a real domain (easy to forget):
+
+- [ ] **Set `NEXT_PUBLIC_BASE_URL`** to your production URL (drives canonical, OG, sitemap, robots).
+- [ ] **Add a social share image** at `public/og-image.png` (1200x630) and uncomment the `images` lines in `app/[locale]/layout.tsx`.
+- [ ] **Get indexed by Google (Search Console):**
+  1. Add your deployed URL as a property at <https://search.google.com/search-console>.
+  2. Choose the **HTML tag** verification method — Google gives you a token.
+  3. Set `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=<token>` in your env and deploy. Next.js renders the `<meta name="google-site-verification">` tag automatically (wired in `app/[locale]/layout.tsx`).
+  4. Click **Verify** in Search Console.
+  5. Under **Sitemaps**, submit `https://yourdomain.com/sitemap.xml`.
+- [ ] **Review `robots.ts`** — confirm the `disallow` list matches your private routes.
+- [ ] **(Optional) Bing Webmaster Tools** — same idea; add `verification.other` in the layout metadata if you want Bing indexing too.
+
 ## Key Commands
 
 | Command | Description |

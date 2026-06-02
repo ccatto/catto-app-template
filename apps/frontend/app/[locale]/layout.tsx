@@ -54,6 +54,15 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
       // TODO: images: ['/og-image.png'] once the asset exists.
     },
+    // TODO (go-live): verify the site in Google Search Console so it gets indexed.
+    // 1. Add your deployed URL as a property at https://search.google.com/search-console
+    // 2. Choose the "HTML tag" method — Google gives you a token.
+    // 3. Set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=<token> in your env and deploy.
+    //    Next.js renders <meta name="google-site-verification"> automatically below.
+    // 4. Click "Verify" in Search Console, then submit /sitemap.xml under Sitemaps.
+    verification: {
+      google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+    },
   };
 }
 
