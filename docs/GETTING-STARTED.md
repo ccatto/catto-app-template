@@ -113,6 +113,9 @@ Things to remember once your fork is deployed to a real domain (easy to forget):
   5. Under **Sitemaps**, submit `https://yourdomain.com/sitemap.xml`.
 - [ ] **Review `robots.ts`** — confirm the `disallow` list matches your private routes.
 - [ ] **(Optional) Bing Webmaster Tools** — same idea; add `verification.other` in the layout metadata if you want Bing indexing too.
+- [ ] **Favicon set** — replace the default `public/favicon.ico`. Drop `icon.png`, `apple-icon.png` (180x180), and optionally `icon.svg` into `apps/frontend/app/`; Next.js wires them automatically.
+- [ ] **Analytics (GA4)** — set `NEXT_PUBLIC_GA_MEASUREMENT_ID` (format `G-XXXXXXXXXX`) and uncomment the GA4 snippet in `app/[locale]/layout.tsx`.
+- [ ] **Error tracking (Sentry)** — `yarn add @sentry/nextjs`, run `npx @sentry/wizard@latest -i nextjs`, then set `NEXT_PUBLIC_SENTRY_DSN`.
 
 ## Key Commands
 

@@ -63,6 +63,10 @@ export async function generateMetadata(): Promise<Metadata> {
     verification: {
       google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
     },
+    // TODO (go-live): replace the default public/favicon.ico with a full icon set.
+    // Drop these files in apps/frontend/app/ and Next.js wires them automatically:
+    //   icon.png (any size), apple-icon.png (180x180), and optionally icon.svg.
+    // Then delete this comment — no metadata.icons config needed for that convention.
   };
 }
 
@@ -100,6 +104,29 @@ export default async function LocaleLayout({
             `,
           }}
         />
+        {/*
+          TODO (go-live): Google Analytics 4. Set NEXT_PUBLIC_GA_MEASUREMENT_ID
+          in your env (format G-XXXXXXXXXX), then uncomment the snippet below.
+          Prefer next/script with strategy="afterInteractive" so it doesn't block render.
+        */}
+        {/*
+        {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID}`}
+              strategy="afterInteractive"
+            />
+            <Script id="ga4" strategy="afterInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', '${process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID}');
+              `}
+            </Script>
+          </>
+        )}
+        */}
       </head>
       <body
         className={`${montserrat.className} ${montserrat.variable} ${urbanist.variable}`}
