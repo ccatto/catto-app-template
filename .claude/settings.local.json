@@ -1,7 +1,9 @@
 {
   "permissions": {
     "allow": [
-      "Bash(npm search *)"
+      "Bash(npm search *)",
+      "Bash(npx prettier *)",
+      "Bash(yarn prettier *)"
     ]
   }
 }
