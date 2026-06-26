@@ -41,6 +41,9 @@ model User {
   // Push notification tokens
   pushTokens DevicePushToken[]
 
+  // Native mobile social sign-in handoff codes
+  authExchangeCodes AuthExchangeCode[]
+
   @@map("user")
 }
 
@@ -119,6 +122,24 @@ model DevicePushToken {
 
   @@index([userId])
   @@map("device_push_token")
+}
+
+// One-time handoff codes for native mobile social sign-in.
+// The web `mobile-auth-callback` route mints a single-use, short-lived code
+// after OAuth; the native app exchanges it for app JWTs via `exchangeAuthCode`.
+// No raw token ever travels in a URL — only this opaque hex code.
+model AuthExchangeCode {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  consumed  Boolean  @default(false)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("auth_exchange_code")
 }
 
 // ============================================================================
