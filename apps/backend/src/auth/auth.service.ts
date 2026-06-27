@@ -212,6 +212,56 @@ export class AuthService {
     };
   }
 
+  /**
+   * Exchange a one-time mobile-OAuth handoff code for app JWTs.
+   *
+   * The web `mobile-auth-callback` route mints a single-use, short-lived
+   * `AuthExchangeCode` after a successful social sign-in; the native app calls
+   * this to trade it for app tokens. No raw token ever travels in a URL.
+   */
+  async exchangeAuthCode(rawCode: string): Promise<LoginResponse> {
+    // Normalize first: the native callback round-trip can append a stray
+    // trailing char, so strip to the hex charset and cap at 64 before lookup.
+    const code = (rawCode || '').replace(/[^0-9a-f]/g, '').slice(0, 64);
+    if (!code) {
+      throw new UnauthorizedException('Invalid or expired code.');
+    }
+
+    const existing = await this.prisma.client.authExchangeCode.findUnique({
+      where: { code },
+    });
+    if (!existing || existing.consumed || existing.expiresAt < new Date()) {
+      throw new UnauthorizedException('Invalid or expired code.');
+    }
+
+    // Atomically claim the code so it can only be redeemed once (anti-replay).
+    const claimed = await this.prisma.client.authExchangeCode.updateMany({
+      where: { id: existing.id, consumed: false },
+      data: { consumed: true },
+    });
+    if (claimed.count !== 1) {
+      throw new UnauthorizedException('Invalid or expired code.');
+    }
+
+    const user = await this.prisma.client.user.findUnique({
+      where: { id: existing.userId },
+    });
+    if (!user) {
+      throw new UnauthorizedException('User not found.');
+    }
+
+    const tokens = await this.generateTokens(user);
+    return {
+      ...tokens,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+      },
+    };
+  }
+
   private async generateTokens(user: AuthUser): Promise<AuthTokens> {
     const payload: JwtPayload = {
       sub: user.id,

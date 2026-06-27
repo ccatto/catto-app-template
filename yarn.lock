@@ -704,6 +704,11 @@
   resolved "https://registry.yarnpkg.com/@ccatto/auth-ui/-/auth-ui-0.2.0.tgz#8bd4b6687e832ccc88a99ef41c101f7e0c7786ed"
   integrity sha512-3JbKnMdQgnhWDgyne0RTW0y7GxadMCm1AnlnOZIIs+QMePYHzJxYxMIZcuuVfR+NMQCdhd7fF8afqyKhisUm1Q==
 
+"@ccatto/capacitor-inapp-auth@^1.0.0":
+  version "1.0.0"
+  resolved "https://registry.yarnpkg.com/@ccatto/capacitor-inapp-auth/-/capacitor-inapp-auth-1.0.0.tgz#570f02c0ac260fe10e94f161ce6b3dd2d21da5b9"
+  integrity sha512-Hd9G8rcWPw0OGI7o2EpYBKxVtxs9YrDpkvawF9QGf2Lruxwke5/bvi9wwIUqQTt1+LuAoCgDC6A+aHI08aNzMQ==
+
 "@ccatto/logger@^1.0.0":
   version "1.0.0"
   resolved "https://registry.yarnpkg.com/@ccatto/logger/-/logger-1.0.0.tgz#dc08a2dba80d728589a918d791316b7971ed0d18"
@@ -721,10 +726,10 @@
   dependencies:
     "@2toad/profanity" "^3.2.0"
 
-"@ccatto/react-auth@^1.1.0":
-  version "1.1.0"
-  resolved "https://registry.yarnpkg.com/@ccatto/react-auth/-/react-auth-1.1.0.tgz#97eb093bc23f00cc599977d3435a9ced81b5a9c3"
-  integrity sha512-KX49mCRtooTzgPhzkIrIBjgAFC2kwO/lSd8MA3Wjp0jlFAMkxRrP7PbKPGKfg2S7abjIMooDiivVHlWg5B165Q==
+"@ccatto/react-auth@^1.3.0":
+  version "1.3.0"
+  resolved "https://registry.yarnpkg.com/@ccatto/react-auth/-/react-auth-1.3.0.tgz#d5a1bed527630c35f7aa00adabe948e3458d7232"
+  integrity sha512-f7XUQLIW2+iz6nNLvNd8fYj1s2F7xWE3dH2d4Mv+63NjSCOhz9DnDadO4hV0VSN8xrVn4xAGXFR7ExXqFf0Akw==
 
 "@ccatto/react-push@^1.0.0":
   version "1.0.0"

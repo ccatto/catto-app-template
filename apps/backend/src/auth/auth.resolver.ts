@@ -137,6 +137,18 @@ export class AuthResolver {
   }
 
   /**
+   * Exchange a one-time mobile-OAuth handoff code for app JWTs.
+   * Used by the native app after an in-app-browser social sign-in.
+   */
+  @Throttle({ default: { limit: 10, ttl: 60000 } }) // 10 attempts per minute
+  @Mutation(() => AuthResponse)
+  async exchangeAuthCode(
+    @Args('code') code: string,
+  ): Promise<AuthResponse> {
+    return this.authService.exchangeAuthCode(code);
+  }
+
+  /**
    * Refresh access token
    */
   @Mutation(() => RefreshTokenResponse)

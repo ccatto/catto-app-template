@@ -76,6 +76,36 @@ export class JwtAuthService {
     }
   }
 
+  /**
+   * Exchange a one-time mobile-OAuth handoff code for app JWTs and store them.
+   * Used by the native social sign-in flow after the in-app browser returns a
+   * `code` (see `startNativeSocialSignIn` + `app/api/mobile-auth-callback`).
+   */
+  async loginWithExchangeCode(code: string): Promise<LoginResponse> {
+    try {
+      const { exchangeAuthCode } = await gqlRequest<{
+        exchangeAuthCode: LoginResponse;
+      }>(
+        `mutation ExchangeAuthCode($code: String!) {
+          exchangeAuthCode(code: $code) {
+            accessToken refreshToken
+            user { id email name role }
+          }
+        }`,
+        { code },
+      );
+      await this.storage.setAccessToken(exchangeAuthCode.accessToken);
+      await this.storage.setRefreshToken(exchangeAuthCode.refreshToken);
+      log.info('Auth code exchange successful', {
+        userId: exchangeAuthCode.user.id,
+      });
+      return exchangeAuthCode;
+    } catch (error) {
+      log.error('Auth code exchange failed', { error });
+      throw error;
+    }
+  }
+
   async register(data: RegisterData): Promise<LoginResponse> {
     try {
       const { register } = await gqlRequest<{ register: LoginResponse }>(
