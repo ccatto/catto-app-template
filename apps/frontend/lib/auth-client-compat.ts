@@ -11,13 +11,16 @@
 
 'use client';
 
+import { startNativeSocialSignIn } from '@ccatto/react-auth';
 import {
   authClient,
   BetterSessionProvider,
   useBetterSessionContext,
   type EnrichedSession,
 } from './auth-client-better';
+import { authService } from './services/auth/auth-provider';
 import { sessionStore } from './stores/session-store';
+import { MOBILE_CALLBACK_SCHEME } from './mobile-auth-config';
 import type {
   CompatSession,
   CompatSessionUser,
@@ -87,7 +90,36 @@ export async function signIn(
     return {};
   }
 
-  // Social provider sign-in
+  // Native (Capacitor/iOS): run OAuth in the in-app browser and hand back a
+  // one-time code via the custom URL scheme, then exchange it for app JWTs.
+  // Falls through to the standard web redirect when not native (or the InAppAuth
+  // plugin isn't installed in an older build).
+  const baseURL = (
+    process.env.NEXT_PUBLIC_BASE_URL || window.location.origin
+  ).replace(/\/$/, '');
+  const native = await startNativeSocialSignIn({
+    provider,
+    baseURL,
+    callbackScheme: MOBILE_CALLBACK_SCHEME,
+  });
+
+  if ('error' in native) {
+    if (native.error === 'canceled') {
+      return { error: 'Sign-in was canceled' };
+    }
+    if (native.error === 'failed') {
+      return { error: 'Sign-in failed. Please try again.' };
+    }
+    // 'not_native' | 'plugin_unavailable' → fall through to the web OAuth redirect.
+  } else {
+    await authService.loginWithExchangeCode(native.code);
+    if (options?.redirect !== false) {
+      window.location.href = callbackUrl;
+    }
+    return {};
+  }
+
+  // Web social provider sign-in
   await authClient.signIn.social({
     provider: provider as 'google' | 'github' | 'facebook',
     callbackURL: callbackUrl,
