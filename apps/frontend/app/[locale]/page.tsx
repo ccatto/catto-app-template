@@ -19,10 +19,10 @@ export default function HomePage() {
           </p>
           <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
             {/* TODO: Link to your main feature */}
-            <ButtonCatto variant="primary" size="lg">
+            <ButtonCatto variant="primary" size="large">
               {t('getStarted')}
             </ButtonCatto>
-            <ButtonCatto variant="secondary" size="lg">
+            <ButtonCatto variant="secondary" size="large">
               {t('learnMore')}
             </ButtonCatto>
           </div>
