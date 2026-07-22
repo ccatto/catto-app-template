@@ -44,8 +44,12 @@ export interface EnrichedSession {
 // Auth Client
 // =============================================================================
 
-// Create the auth client
-export const authClient = createAuthClient({
+// Create the auth client.
+// Explicit annotation avoids TS2742 ("inferred type cannot be named …") — with
+// `composite: true`, TS must emit a portable type for this export, but the
+// inferred better-auth client type references internal `.mjs` paths. Naming it as
+// `ReturnType<typeof createAuthClient>` keeps the declaration portable.
+export const authClient: ReturnType<typeof createAuthClient> = createAuthClient({
   baseURL: process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000',
   fetchOptions: {
     credentials: 'include',
@@ -59,7 +63,7 @@ export const authClient = createAuthClient({
 /**
  * Hook to get current session (basic - Better Auth native)
  */
-export const useSession = authClient.useSession;
+export const useSession: typeof authClient.useSession = authClient.useSession;
 
 /**
  * Hook to get enriched session with custom fields
