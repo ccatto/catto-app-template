@@ -37,7 +37,7 @@
     "@ccatto/profanity": "^1.0.0",
     "@ccatto/react-auth": "^1.3.0",
     "@ccatto/react-push": "^1.0.0",
-    "@ccatto/ui": "^1.5.0",
+    "@ccatto/ui": "^1.6.2",
     "@hookform/resolvers": "^5.2.2",
     "@prisma/client": "^7.4.1",
     "@simplewebauthn/browser": "^13.3.0",

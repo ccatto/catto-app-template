@@ -13,7 +13,7 @@ export default function HeaderCatto() {
   const { data: session } = useSession();
 
   return (
-    <header className="border-b border-gray-200 bg-slate-50 dark:border-gray-700 dark:bg-gray-900">
+    <header className="hidden border-b border-gray-200 bg-slate-50 lg:block dark:border-gray-700 dark:bg-gray-900">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
         <Link
           href="/"

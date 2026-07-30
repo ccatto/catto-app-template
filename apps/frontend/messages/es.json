@@ -71,7 +71,12 @@
     "dashboard": "Panel",
     "account": "Cuenta",
     "profile": "Perfil",
-    "signIn": "Iniciar sesion"
+    "signIn": "Iniciar sesion",
+    "menu": "Menú",
+    "theme": "Tema"
+  },
+  "footer": {
+    "quickLinks": "Enlaces rápidos"
   },
   "dashboard": {
     "title": "Panel",

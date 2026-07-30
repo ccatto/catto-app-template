@@ -8,6 +8,7 @@ import { getMessages, getTranslations } from 'next-intl/server';
 import { locales, type Locale } from '../../i18n';
 import '@ui/global.css';
 import HeaderCatto from '../components/HeaderCatto/HeaderCatto';
+import MobileNavCatto from '../components/NavCatto/MobileNavCatto';
 import { Providers } from '../providers';
 import { montserrat, urbanist } from '../ui/fonts';
 
@@ -134,10 +135,14 @@ export default async function LocaleLayout({
         <NextIntlClientProvider messages={messages}>
           <Providers>
             <HeaderCatto />
-            <main className={cn('min-h-screen')}>
+            <main className={cn('min-h-screen', 'pb-20 lg:pb-0')}>
               {children}
             </main>
             <FooterCatto />
+            {/* Mobile-only bottom nav + drawer (desktop uses HeaderCatto) */}
+            <div className="lg:hidden">
+              <MobileNavCatto />
+            </div>
           </Providers>
         </NextIntlClientProvider>
       </body>

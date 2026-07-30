@@ -71,7 +71,12 @@
     "dashboard": "Dashboard",
     "account": "Account",
     "profile": "Profile",
-    "signIn": "Sign In"
+    "signIn": "Sign In",
+    "menu": "Menu",
+    "theme": "Theme"
+  },
+  "footer": {
+    "quickLinks": "Quick Links"
   },
   "dashboard": {
     "title": "Dashboard",

@@ -738,10 +738,10 @@
   dependencies:
     "@ccatto/logger" "^1.0.0"
 
-"@ccatto/ui@^1.5.0":
-  version "1.5.0"
-  resolved "https://registry.yarnpkg.com/@ccatto/ui/-/ui-1.5.0.tgz#6d3c02a2e93fdf1f722cbb0daa48c74543ce2da1"
-  integrity sha512-LAmPND5zojKZPj6bx29fXukJ0a6kmTFO0pUGclVxjzpY+oqY+C40JvnP+GPWfAMm1vT8yfR8lwl9bw1IgHykvg==
+"@ccatto/ui@^1.6.2":
+  version "1.6.2"
+  resolved "https://registry.yarnpkg.com/@ccatto/ui/-/ui-1.6.2.tgz#d9c2a48a9aa50836dde2c9d380938f35c2c6be0b"
+  integrity sha512-8/hpe5HqIHRfO7kan5Ruiv90/IOfyoyFxQqHQuVUseWwa8SACeaVrIE55jqymueEiqIgzr8aRJxFIMOn6bG4bQ==
   dependencies:
     class-variance-authority "^0.7.0"
     clsx "^2.1.0"
