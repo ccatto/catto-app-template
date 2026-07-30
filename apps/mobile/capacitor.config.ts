@@ -7,6 +7,10 @@ const config: CapacitorConfig = {
   appId: 'com.example.myapp',
   appName: 'MyApp',
   webDir: 'www',
+  // Paint the WebView this color while the (remote-loaded) site first paints, so
+  // there's no black flash between the splash dismissing and the app rendering —
+  // on every launch. Set this to match your SplashScreen backgroundColor / theme.
+  backgroundColor: '#ffffff',
   bundledWebRuntime: false,
   server: isDevelopment
     ? {
