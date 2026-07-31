@@ -97,10 +97,18 @@ export default async function LocaleLayout({
           dangerouslySetInnerHTML={{
             __html: `
               (function() {
+                var root = document.documentElement;
+                // Set a REAL default theme first, unconditionally. Theme CSS vars
+                // are scoped under [data-theme="..."]; an unresolved value (or a
+                // skipped setAttribute) leaves surfaces with no vars => black screen.
+                var theme = 'corporate-steel';
                 try {
-                  var theme = localStorage.getItem('catto-theme') || 'default';
-                  document.documentElement.setAttribute('data-theme', theme);
+                  // localStorage throws SecurityError in the iOS WebView / Safari
+                  // private mode — it must NEVER block setting the theme below.
+                  var saved = localStorage.getItem('catto-theme');
+                  if (saved) theme = saved;
                 } catch (e) {}
+                root.setAttribute('data-theme', theme);
               })();
             `,
           }}

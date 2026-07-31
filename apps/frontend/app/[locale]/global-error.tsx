@@ -21,21 +21,24 @@ function useThemeDetection() {
   const [isDark, setIsDark] = useState(true);
 
   useEffect(() => {
-    // Check localStorage first (next-themes stores theme here)
-    const storedTheme = localStorage.getItem('theme');
-    if (storedTheme === 'dark') {
-      setIsDark(true);
-      return;
+    // localStorage/matchMedia can throw in the iOS WebView / Safari private mode.
+    // This is the error page — a throw here must not blank it, so guard it all.
+    try {
+      // Check localStorage first (next-themes stores theme here)
+      const storedTheme = localStorage.getItem('theme');
+      if (storedTheme === 'dark') {
+        setIsDark(true);
+        return;
+      }
+      if (storedTheme === 'light') {
+        setIsDark(false);
+        return;
+      }
+      // Fall back to system preference
+      setIsDark(window.matchMedia('(prefers-color-scheme: dark)').matches);
+    } catch {
+      setIsDark(true); // safe default
     }
-    if (storedTheme === 'light') {
-      setIsDark(false);
-      return;
-    }
-    // Fall back to system preference
-    const prefersDark = window.matchMedia(
-      '(prefers-color-scheme: dark)',
-    ).matches;
-    setIsDark(prefersDark);
   }, []);
 
   return isDark;
