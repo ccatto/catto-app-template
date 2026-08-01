@@ -30,11 +30,17 @@ const config: CapacitorConfig = {
   },
   plugins: {
     SplashScreen: {
-      launchShowDuration: 2000,
+      // Keep the splash (image + spinner) up during the whole remote load — the
+      // web app calls SplashScreen.hide() when content is ready (see
+      // SplashScreenReady). launchShowDuration is a safety ceiling if the remote
+      // site never loads (offline / cold-start timeout).
+      launchShowDuration: 8000,
+      launchAutoHide: true,
       backgroundColor: '#ffffffff',
-      showSpinner: false,
-      androidSpinnerStyle: 'small',
-      iosSpinnerStyle: 'small',
+      showSpinner: true,
+      spinnerColor: '#333333',
+      androidSpinnerStyle: 'large',
+      iosSpinnerStyle: 'large',
     },
     StatusBar: {
       style: 'default',

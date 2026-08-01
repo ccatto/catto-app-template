@@ -22,6 +22,7 @@ import { LayoutDashboard, LogIn, LogOut, User } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import LanguageSwitcherCatto from '@atomic-design/atoms/ControlsCatto/LanguageSwitcherCatto';
 import { useSession, signOut } from '@lib/auth-client-compat';
+import { useAuth } from '@lib/hooks/useAuth';
 import { PRIMARY_NAV } from '@lib/nav-items';
 
 export default function MobileNavCatto() {
@@ -30,8 +31,11 @@ export default function MobileNavCatto() {
   const router = useRouter();
   const t = useTranslations('navigation');
   const ta = useTranslations('auth');
-  const { data: session } = useSession();
-  const authed = !!session?.user;
+  // Dual-auth: signed in via Better Auth OR JWT (phone/email/mobile). Checking
+  // only the session missed phone/JWT users. Mirrors useIsAuthenticated.
+  const { data: session, status } = useSession();
+  const { isAuthenticated: jwtAuthenticated, logout: jwtLogout } = useAuth();
+  const authed = !!session?.user || jwtAuthenticated;
 
   // Close the drawer on any route change — covers tapping a bottom-nav item
   // (a Link, so it can't call setOpen itself) while the drawer is open.
@@ -49,7 +53,17 @@ export default function MobileNavCatto() {
     router.push(href);
   };
 
-  const bottomItems: BottomNavItem[] = PRIMARY_NAV.map(
+  // When signed in, the "About" slot in the bottom bar becomes "Profile" (About
+  // stays reachable in the drawer + footer). Signed out, show About.
+  const bottomSource = authed
+    ? PRIMARY_NAV.map((item) =>
+        item.key === 'about'
+          ? { key: 'profile', href: '/profile', labelKey: 'profile', Icon: User }
+          : item,
+      )
+    : PRIMARY_NAV;
+
+  const bottomItems: BottomNavItem[] = bottomSource.map(
     ({ key, href, labelKey, Icon }) => ({
       key,
       label: t(labelKey),
@@ -89,9 +103,12 @@ export default function MobileNavCatto() {
           key: 'signout',
           label: ta('signOut'),
           icon: <LogOut className="h-5 w-5" />,
+          // Dual-auth sign-out: clear JWT tokens and/or the Better Auth session,
+          // whichever the user is signed in with.
           onClick: async () => {
             setOpen(false);
-            await signOut();
+            if (jwtAuthenticated) await jwtLogout();
+            if (status === 'authenticated') await signOut();
             router.push('/');
           },
         },

@@ -76,7 +76,9 @@
     "theme": "Tema"
   },
   "footer": {
-    "quickLinks": "Enlaces rápidos"
+    "quickLinks": "Enlaces rápidos",
+    "privacy": "Política de Privacidad",
+    "terms": "Términos del Servicio"
   },
   "dashboard": {
     "title": "Panel",

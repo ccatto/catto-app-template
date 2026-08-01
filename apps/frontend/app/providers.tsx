@@ -9,6 +9,7 @@ import { BetterSessionProvider } from '@lib/auth-client-better';
 import NetworkStatusProvider from './components/Providers/NetworkStatusProvider';
 // Push notifications: opt-in per app via @ccatto/react-push (not in baseline template)
 import SessionSync from './components/Providers/SessionSync';
+import SplashScreenReady from './components/Providers/SplashScreenReady';
 import ToastContainerCatto from './components/Utils/Toast/ToastContainerCatto';
 import TopLoader from './components/Utils/Toploader/Toploader';
 
@@ -17,6 +18,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <ApolloProvider client={apolloClient}>
       <BetterSessionProvider refetchInterval={5 * 60}>
         <SessionSync />
+        <SplashScreenReady />
         <ZustandHydration />
         {/* Color theme provider */}
         <ThemeProvider defaultTheme="corporate-steel">

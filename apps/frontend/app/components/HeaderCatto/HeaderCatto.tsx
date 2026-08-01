@@ -4,13 +4,32 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { ThemeToggleCatto, UserMenuDropdownCatto } from '@ccatto/ui';
 import { useSession, signOut } from '@lib/auth-client-compat';
+import { useAuth } from '@lib/hooks/useAuth';
 import { useRouter } from '@/navigation';
 
 export default function HeaderCatto() {
   const t = useTranslations('navigation');
   const ta = useTranslations('auth');
   const router = useRouter();
-  const { data: session } = useSession();
+  // Dual-auth: Better Auth (OAuth) OR JWT (phone/email/mobile). Checking only the
+  // session made phone/JWT users see "Sign In" on desktop web.
+  const { data: session, status } = useSession();
+  const { user: jwtUser, isAuthenticated: jwtAuthed, logout: jwtLogout } =
+    useAuth();
+
+  const menuUser = session?.user
+    ? {
+        name: session.user.name,
+        email: session.user.email,
+        image: session.user.image,
+      }
+    : jwtUser
+      ? {
+          name: jwtUser.name || jwtUser.email || '',
+          email: jwtUser.email,
+          image: undefined,
+        }
+      : null;
 
   return (
     <header className="hidden border-b border-gray-200 bg-slate-50 lg:block dark:border-gray-700 dark:bg-gray-900">
@@ -37,13 +56,9 @@ export default function HeaderCatto() {
             {t('about')}
           </Link>
           <ThemeToggleCatto />
-          {session?.user ? (
+          {menuUser ? (
             <UserMenuDropdownCatto
-              user={{
-                name: session.user.name,
-                email: session.user.email,
-                image: session.user.image,
-              }}
+              user={menuUser}
               links={[
                 { label: t('dashboard'), href: '/dashboard' },
                 { label: t('profile'), href: '/profile' },
@@ -51,7 +66,9 @@ export default function HeaderCatto() {
               signOutLabel={ta('signOut')}
               onNavigate={(href) => router.push(href)}
               onSignOut={async () => {
-                await signOut();
+                // Clear whichever system is active (JWT and/or Better Auth).
+                if (jwtAuthed) await jwtLogout();
+                if (status === 'authenticated') await signOut();
                 router.push('/');
               }}
             />
