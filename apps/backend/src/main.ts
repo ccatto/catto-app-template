@@ -12,11 +12,21 @@ async function bootstrap() {
   });
   app.useLogger(app.get(Logger));
 
-  // Enable CORS
+  // Enable CORS.
+  // CORS_ORIGIN is a COMMA-SEPARATED list — set it to every host the frontend is
+  // served from (apex + www + any *.fly.dev). A single-origin allowlist is the
+  // classic cause of a "Failed to fetch" once you add a custom domain, because
+  // requests from the new host get blocked.
+  const prodOrigins = (process.env.CORS_ORIGIN ?? '')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
   app.enableCors({
     origin:
       process.env.NODE_ENV === 'production'
-        ? [process.env.CORS_ORIGIN || 'https://yourdomain.com']
+        ? prodOrigins.length
+          ? prodOrigins
+          : ['https://yourdomain.com']
         : ['http://localhost:3000', 'http://localhost:3001'],
     credentials: true, // If you need to send cookies or auth headers
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],

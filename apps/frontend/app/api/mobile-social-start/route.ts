@@ -30,7 +30,35 @@ export async function GET(req: NextRequest): Promise<Response> {
       headers: req.headers,
       asResponse: true,
     });
-    return res;
+
+    // Better Auth's signInSocial returns a JSON body `{ url, redirect: true }`
+    // (HTTP 200) — NOT a 302. If we `return res` directly, ASWebAuthenticationSession
+    // renders that JSON as text and the flow dead-ends. So extract `url` and issue a
+    // REAL 302 ourselves, forwarding Better Auth's `Set-Cookie` so the OAuth
+    // state/PKCE cookie lands in the auth-session's cookie jar (the callback reads it).
+    const data = (await res
+      .clone()
+      .json()
+      .catch(() => null)) as { url?: string } | null;
+
+    if (!data?.url) {
+      return new Response(null, {
+        status: 302,
+        headers: { Location: `${MOBILE_CALLBACK_URL}?error=oauth_init` },
+      });
+    }
+
+    const out = new Response(null, {
+      status: 302,
+      headers: { Location: data.url },
+    });
+    const setCookies =
+      (res.headers as Headers).getSetCookie?.() ??
+      (res.headers.get('set-cookie')
+        ? [res.headers.get('set-cookie') as string]
+        : []);
+    for (const c of setCookies) out.headers.append('set-cookie', c);
+    return out;
   } catch {
     // Bounce back into the app with an error so the sheet doesn't hang.
     return new Response(null, {
