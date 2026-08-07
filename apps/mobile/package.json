@@ -7,6 +7,8 @@
   "scripts": {
     "android:open": "cap open android",
     "android:run": "cap run android",
+    "assets:generate": "capacitor-assets generate --ios",
+    "assets:sync": "./scripts/generate-brand-assets.sh",
     "build": "yarn build:static && cap sync",
     "build:frontend": "node build-mobile.js",
     "build:legacy": "yarn build:frontend && yarn copy:frontend && cap sync",
@@ -34,6 +36,7 @@
     "@capacitor/status-bar": "^8.0.0"
   },
   "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
     "@capacitor/cli": "^8.0.0",
     "shx": "^0.3.4"
   }

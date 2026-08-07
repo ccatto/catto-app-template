@@ -73,7 +73,12 @@ mobile/
 ## Next Steps
 
 1. Update `capacitor.config.ts` with your app ID and name
-2. Add app icons and splash screens to `assets/`
+2. **App icon & splash** — drop your 1024×1024 master at `assets/icon-only.png`,
+   then `yarn assets:sync` (generates icon + splash from one source and runs
+   `@capacitor/assets`). **Read [`docs/MOBILE-BRANDING.md`](../../docs/MOBILE-BRANDING.md)** —
+   the icon is the #1 thing that silently breaks on iOS, and that doc lists the
+   gotchas (native icons are build-baked, Transporter's thumbnail lies, web/mobile
+   art drift, asset-catalog caching).
 3. Run `npx cap add ios` to initialize the iOS project
 4. Test on physical iOS device
 5. Submit to Apple App Store
