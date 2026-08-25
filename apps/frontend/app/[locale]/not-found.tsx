@@ -8,9 +8,11 @@ export default async function NotFound() {
   return (
     <ErrorPageCatto
       title={t('notFound')}
-      subtitle="Looks like that ball went out of bounds!"
+      description={t('defaultDescription')}
       errorCode="404"
       iconType="notFound"
+      actionHref="/"
+      actionLabel={t('goHome')}
     />
   );
 }

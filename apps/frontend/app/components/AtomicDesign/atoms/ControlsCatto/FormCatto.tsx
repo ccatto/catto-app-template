@@ -1,6 +1,6 @@
 'use client';
 
-// FormCatto - RLeaguez wrapper around @ccatto/ui FormCatto with next-intl translations
+// FormCatto - wrapper around @ccatto/ui FormCatto with next-intl translations
 // Re-exports FormCatto from @ccatto/ui with localized labels
 import { JSX } from 'react';
 import { FieldValues, Path, SubmitHandler } from 'react-hook-form';
@@ -15,7 +15,7 @@ import { z } from 'zod';
 // Re-export types from @ccatto/ui
 export type { FormErrorActions, FormCattoLabels, FormField } from '@ccatto/ui';
 
-// Extend the base props to add RLeaguez-specific options
+// Extend the base props to add app-specific options
 interface IFormCattoProps<T extends FieldValues> {
   fields: {
     name: Path<T>;
@@ -52,7 +52,7 @@ interface IFormCattoProps<T extends FieldValues> {
 }
 
 /**
- * FormCatto - RLeaguez form component with internationalized labels
+ * FormCatto - form component with internationalized labels
  *
  * Wraps @ccatto/ui FormCatto with next-intl translations for labels.
  * Uses the 'common' translation namespace for: submit, submitting, cancel, error
