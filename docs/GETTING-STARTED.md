@@ -99,6 +99,10 @@ See the deployment section in CLAUDE.md for commands. General flow:
 3. Deploy frontend: `fly deploy` (from root)
 4. Run migrations: `npx prisma migrate deploy`
 
+> **Neon cost:** the API is set to scale to zero and the health check is DB-free, so
+> Neon compute can suspend when idle. Set your Neon project's **max CU** and
+> **autosuspend** once per app. See [NEON-DB-OPS.md](./NEON-DB-OPS.md).
+
 ## Go-Live Checklist
 
 Things to remember once your fork is deployed to a real domain (easy to forget):
@@ -116,6 +120,7 @@ Things to remember once your fork is deployed to a real domain (easy to forget):
 - [ ] **Favicon set** — replace the default `public/favicon.ico`. Drop `icon.png`, `apple-icon.png` (180x180), and optionally `icon.svg` into `apps/frontend/app/`; Next.js wires them automatically.
 - [ ] **Analytics (GA4)** — set `NEXT_PUBLIC_GA_MEASUREMENT_ID` (format `G-XXXXXXXXXX`) and uncomment the GA4 snippet in `app/[locale]/layout.tsx`.
 - [ ] **Error tracking (Sentry)** — `yarn add @sentry/nextjs`, run `npx @sentry/wizard@latest -i nextjs`, then set `NEXT_PUBLIC_SENTRY_DSN`.
+- [ ] **Neon cost tuning** — in the Neon console, cap **autoscaling max CU** (start at `1`) and set a short **autosuspend** (e.g. `60s`). See [NEON-DB-OPS.md](./NEON-DB-OPS.md).
 
 ## Key Commands
 
