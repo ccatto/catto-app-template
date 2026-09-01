@@ -52,9 +52,12 @@ export function BaseResolver<
     //   return this.service.findAll(where);
     // }
 
-    // @Query(() => classRef, { name: `find${classRef.name}` })
+    // Public "get one" reads an SSR page renders MUST be nullable and the service
+    // MUST return null on miss (not throw), so a stale URL 404s instead of 500ing.
+    // See docs/RESOLVER-404-CONVENTIONS.md.
+    // @Query(() => classRef, { name: `find${classRef.name}`, nullable: true })
     // findOne(@Args('id', { type: () => ID }) id: number) {
-    //   return this.service.findOne(id);
+    //   return this.service.findOne(id); // returns null when not found
     // }
 
     // @Mutation(() => classRef, { name: `update${classRef.name}` })

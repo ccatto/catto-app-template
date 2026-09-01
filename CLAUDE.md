@@ -69,6 +69,7 @@ const userId = session?.user?.id || jwtUser?.userId;
 
 - **Modules**: NestJS module pattern in `src/modules/`
 - **GraphQL**: Code-first with decorators
+- **Public detail reads 404, not 500**: public "get one by slug/id" queries an SSR page renders are `{ nullable: true }` and return `null` on miss (the page calls `notFound()`). Admin/mutation paths may keep throwing `NotFoundException`. See [docs/RESOLVER-404-CONVENTIONS.md](docs/RESOLVER-404-CONVENTIONS.md).
 - **Auth**: JWT guards and decorators in `src/auth/`
 - **Validation**: class-validator + class-transformer
 - **Database**: Prisma Client via PrismaModule
