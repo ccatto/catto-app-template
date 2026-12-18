@@ -1,24 +1,54 @@
 # Mobile: Duo / Foldable iPhone Support
 
 > How the template handles dual-screen and foldable devices (Surface Duo, foldable
-> iPhone, Galaxy Fold, etc.). **This is app-level, per-screen work — not a package
-> change.** The shared `@ccatto/*` components already stay responsive; the layout
-> decisions live in each app's pages/screens.
+> iPhone, Galaxy Fold, etc.). **The baseline plumbing now ships in the template** —
+> a fold-aware layout primitive, a detection hook, Tailwind fold variants, safe-area
+> utilities, and `viewport-fit=cover`. Choosing *which screens* become two-pane is
+> still per-app, per-screen work.
+
+## What the template now ships
+
+| Piece | Location | Use |
+| --- | --- | --- |
+| `viewport-fit=cover` | `apps/frontend/app/[locale]/layout.tsx` (`export const viewport`) | Makes `env(safe-area-inset-*)` and segment env vars resolve on device. |
+| `SplitLayoutCatto` | `apps/frontend/app/components/AtomicDesign/templates/SplitLayoutCatto.tsx` | Drop-in two-pane layout; single column until the viewport spans a horizontal fold. |
+| `useViewportSegments` | `apps/frontend/lib/hooks/useViewportSegments.ts` | SSR-safe hook returning `{ isSpanning, orientation, segmentCount }` for JS-driven branching. |
+| `fold:` / `fold-vertical:` variants | `apps/frontend/app/ui/global.css` | Tailwind v4 variants: `fold:grid fold:grid-cols-2`. |
+| `safe-top/bottom/x/area` utilities | `apps/frontend/app/ui/global.css` | Keep content clear of notches, home indicator, and the hinge gutter. |
+| Live demo | `apps/frontend/app/[locale]/(public)/foldable-demo/page.tsx` → `/en/foldable-demo` | Reference wiring; copy into real screens or delete. |
+
+**Prefer CSS for layout** (`SplitLayoutCatto` / the `fold:` variant); reach for the
+`useViewportSegments` hook only when a decision has to live in JS (conditional
+rendering, per-pane data fetching). The atoms (`ButtonCatto`, `InputCatto`,
+`ModalCatto`) are already responsive, so there's nothing to change in `@ccatto/ui`.
 
 ## TL;DR
 
 Foldable support is mostly **responsive layout + native viewport handling**:
 
 - Handle the hinge/fold via CSS `@media (horizontal-viewport-segments: 2)` and the
-  **Viewport Segments API**.
-- Respect safe areas with `env(safe-area-inset-*)`.
-- Offer two-pane (master/detail) layouts when there's a second segment.
+  **Viewport Segments API** (both wrapped by the pieces above).
+- Respect safe areas with `env(safe-area-inset-*)` (the `safe-*` utilities).
+- Offer two-pane (master/detail) layouts when there's a second segment
+  (`SplitLayoutCatto`).
 
-Because this is page/screen work, it's done **separately in each app** (e.g.
-rleaguez and pickle-paddle). The atoms (`ButtonCatto`, `InputCatto`, `ModalCatto`)
-just need to stay responsive — which they already are — so there's nothing to change
-in `@ccatto/ui` today. See [Shared primitive](#shared-primitive-splitlayoutcatto)
-for the one exception.
+Choosing which screens get a two-pane layout is still **per-app** work (e.g.
+rleaguez and pickle-paddle) — the primitives just make it a few lines each.
+
+## Quickest path in a forked app
+
+```tsx
+import SplitLayoutCatto from '@atomic-design/templates/SplitLayoutCatto';
+
+<SplitLayoutCatto
+  className="gap-6"
+  primary={<ItemList />}
+  secondary={<ItemDetail />}
+/>;
+```
+
+That renders one column everywhere and automatically splits across the hinge on a
+foldable. For ad-hoc styling use the variant directly: `fold:grid fold:grid-cols-2`.
 
 ## Why it isn't a package change
 
@@ -68,7 +98,9 @@ if (segments && segments.length > 1) {
 ```
 
 Treat both as progressive enhancement: if the API/media feature is absent, the
-single-segment layout is the correct fallback.
+single-segment layout is the correct fallback. In this template, `useViewportSegments`
+(`apps/frontend/lib/hooks/useViewportSegments.ts`) already wraps this detection
+SSR-safely — prefer it over hand-rolling the feature-detect.
 
 ## Safe areas
 
@@ -84,25 +116,38 @@ system UI or in the hinge gutter:
 }
 ```
 
-The template already ships safe-area CSS; foldable screens reuse it.
+The template ships safe-area utilities (`safe-top`, `safe-bottom`, `safe-x`,
+`safe-area` in `app/ui/global.css`) and sets `viewport-fit=cover`, so foldable
+screens just apply the utility — e.g. `<div className="safe-x">…</div>`.
 
 ## Shared primitive: `SplitLayoutCatto`
 
-A reusable **fold-aware layout primitive** (a `SplitLayoutCatto` that spans the hinge
-and falls back to a single column) is the *only* thing that would belong in
-`@ccatto/ui` — and **only if two or more apps end up needing the identical one.**
-Until then, each app builds its two-pane layout locally. Don't promote prematurely;
-one app's split layout is rarely another's.
+`SplitLayoutCatto` now ships **locally** in the template
+(`app/components/AtomicDesign/templates/SplitLayoutCatto.tsx`): a fold-aware layout
+that spans the hinge and falls back to a single column, with the gutter mapped to the
+hinge via the segment env vars. It lives in the app (not `@ccatto/ui`) on purpose —
+layout opinions are app-specific. **Promote it to `@ccatto/ui` only if a second app
+needs the identical one** (tracked in `BACKLOG.md`); one app's split layout is rarely
+another's.
 
 ## Per-app checklist (do this in each forked app)
 
 - [ ] Identify screens that benefit from a two-pane layout (lists with detail,
       editors with preview).
-- [ ] Add `@media (horizontal-viewport-segments: 2)` styles for those screens.
-- [ ] Feature-detect `visualViewport.segments` for any JS-driven layout branching.
+- [ ] Use `SplitLayoutCatto` (or the `fold:` variant) on those screens.
+- [ ] Use `useViewportSegments` only where layout branching must live in JS.
 - [ ] Keep interactive controls out of the hinge gutter.
-- [ ] Verify single-segment fallback still looks right on a normal phone.
-- [ ] Combine with `env(safe-area-inset-*)` so nothing clips under system UI.
+- [ ] Verify the single-segment fallback still looks right on a normal phone.
+- [ ] Apply a `safe-*` utility so nothing clips under system UI or the hinge.
+
+## Testing
+
+- `yarn dev:frontend`, open `/en/foldable-demo`.
+- Normal window → one column (the important fallback).
+- Chrome DevTools → enable **experimental-web-platform-features**
+  (`chrome://flags`), pick the **Surface Duo** device → panes split with the gap on
+  the hinge and the demo's status line flips to "spanning". Android Studio's foldable
+  emulator works too. A real foldable iPhone / simulator is the final check.
 
 ## References
 

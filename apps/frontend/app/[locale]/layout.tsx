@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import dynamicImport from 'next/dynamic';
 import { notFound } from 'next/navigation';
 import cn from 'clsx';
@@ -19,6 +19,16 @@ const FooterCatto = dynamicImport(
 
 // Force dynamic rendering for pages that use session context
 export const dynamic = 'force-dynamic';
+
+// Viewport config. `viewportFit: 'cover'` is what lets env(safe-area-inset-*) and
+// the viewport-segment env vars resolve on notched / foldable / dual-screen devices
+// (new foldable iPhone, Surface Duo, Galaxy Fold). Without it, safe-area insets
+// read as 0 and the fold-aware layout utilities have nothing to work with.
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+};
 
 // Base URL drives canonical/OG/Twitter absolute URLs. Reads NEXT_PUBLIC_BASE_URL
 // so forks don't hardcode a domain (set it per environment in .env).

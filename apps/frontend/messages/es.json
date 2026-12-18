@@ -97,6 +97,15 @@
     "getStarted": "Comenzar",
     "learnMore": "Saber mas"
   },
+  "foldableDemo": {
+    "title": "Demo de diseno plegable",
+    "description": "Abre esta pagina en un dispositivo de doble pantalla o plegable (o el perfil Surface Duo en Chrome DevTools) para ver el diseno abarcar la bisagra.",
+    "statusSingle": "Pantalla unica — mostrando una columna.",
+    "statusSpanning": "Abarcando el pliegue ({orientation}) en {count} segmentos — mostrando dos paneles.",
+    "listTitle": "Elementos",
+    "detailTitle": "Detalles",
+    "detailBody": "En un plegable, este panel se ubica en el segundo segmento, al otro lado de la bisagra respecto a la lista. En una pantalla normal se apila debajo."
+  },
   "errors": {
     "notFound": "Pagina no encontrada",
     "defaultSubtitle": "Algo salio mal",
