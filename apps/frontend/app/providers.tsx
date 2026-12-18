@@ -6,6 +6,7 @@ import ZustandHydration from '@zustand/ZustandHydration';
 import ThemeProviderCatto from '@atomic-design/atoms/Utils/ThemeProviderCatto';
 import { apolloClient } from '@lib/apollo-client';
 import { BetterSessionProvider } from '@lib/auth-client-better';
+import MobileEnhancementsProvider from './components/Providers/MobileEnhancementsProvider';
 import NetworkStatusProvider from './components/Providers/NetworkStatusProvider';
 // Push notifications: opt-in per app via @ccatto/react-push (not in baseline template)
 import SessionSync from './components/Providers/SessionSync';
@@ -27,7 +28,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
             <TopLoader />
             <ToastContainerCatto />
             {/* Network status banner */}
-            <NetworkStatusProvider>{children}</NetworkStatusProvider>
+            <NetworkStatusProvider>
+              {/* Native keyboard behavior (iOS "Done" bar, scroll-dismiss); no-op on web */}
+              <MobileEnhancementsProvider>
+                {children}
+              </MobileEnhancementsProvider>
+            </NetworkStatusProvider>
           </ThemeProviderCatto>
         </ThemeProvider>
       </BetterSessionProvider>

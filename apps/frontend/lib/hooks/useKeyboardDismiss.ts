@@ -1,8 +1,13 @@
 /**
- * useKeyboardDismiss - Auto-dismiss keyboard on scroll for iOS/Android
+ * useKeyboardDismiss - Native keyboard behavior for iOS/Android
  *
- * Configures the Capacitor Keyboard plugin to hide the keyboard when
- * the user scrolls. This provides a native mobile feel.
+ * Configures the Capacitor Keyboard plugin to:
+ * - hide the keyboard when the user scrolls (native mobile feel), and
+ * - show the iOS "Done" accessory bar above the keyboard (iOS only).
+ *
+ * The accessory bar is the native iOS toolbar that sits above the keyboard
+ * with a "Done" button to dismiss it. iOS provides it for free; we just turn
+ * it on. It has no effect on Android, so we gate the call to iOS.
  *
  * Does nothing on web.
  *
@@ -20,12 +25,18 @@ export interface UseKeyboardDismissOptions {
   resizeMode?: KeyboardResize;
   /** Whether to enable scroll-to-dismiss. Default: true */
   scrollDismiss?: boolean;
+  /** Show the iOS "Done" accessory bar above the keyboard (iOS only). Default: true */
+  accessoryBar?: boolean;
 }
 
 export function useKeyboardDismiss(
   options: UseKeyboardDismissOptions = {},
 ): void {
-  const { resizeMode = KeyboardResize.Body, scrollDismiss = true } = options;
+  const {
+    resizeMode = KeyboardResize.Body,
+    scrollDismiss = true,
+    accessoryBar = true,
+  } = options;
   const isNative = Capacitor.isNativePlatform();
 
   useEffect(() => {
@@ -39,7 +50,17 @@ export function useKeyboardDismiss(
         // Enable/disable scroll-to-dismiss
         await Keyboard.setScroll({ isDisabled: !scrollDismiss });
 
-        log.info('[Keyboard] Configured:', { resizeMode, scrollDismiss });
+        // Show the native iOS "Done" accessory bar above the keyboard.
+        // iOS-only: the plugin rejects this on Android, so gate the call.
+        if (accessoryBar && Capacitor.getPlatform() === 'ios') {
+          await Keyboard.setAccessoryBarVisible({ isVisible: true });
+        }
+
+        log.info('[Keyboard] Configured:', {
+          resizeMode,
+          scrollDismiss,
+          accessoryBar,
+        });
       } catch (error) {
         log.error('[Keyboard] Configuration error:', { error });
       }
@@ -60,7 +81,7 @@ export function useKeyboardDismiss(
       showListener.then((l) => l.remove());
       hideListener.then((l) => l.remove());
     };
-  }, [isNative, resizeMode, scrollDismiss]);
+  }, [isNative, resizeMode, scrollDismiss, accessoryBar]);
 }
 
 /**

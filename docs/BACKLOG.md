@@ -63,6 +63,26 @@ The audit deleted `packages/ui` and many `app/components/AtomicDesign/{molecules
 - `lib/auth-session-provider.tsx`: removed `organizationId` and `organizations` from the local `EnrichedUser` fallback paths.
 - `lib/auth-better.ts`: tightened the image fallback type to `string | null`.
 
+## Mobile UX items (2026-12-18)
+
+Two mobile items proven out in a sister app, landed in / tracked for the template.
+Both are **app-level** by design — neither is a `@ccatto/ui` change.
+
+- [x] **iOS keyboard "Done" accessory bar.** Enabled via the Capacitor Keyboard
+  plugin (`Keyboard.setAccessoryBarVisible({ isVisible: true })`), added to
+  `apps/frontend/lib/hooks/useKeyboardDismiss.ts` behind a new `accessoryBar`
+  option (default on, iOS-gated). Activated out-of-the-box by mounting
+  `MobileEnhancementsProvider` in `apps/frontend/app/providers.tsx`. No-op on web
+  and Android. Each forked/sister app that has its own keyboard setup still needs
+  the same one line there — it does **not** come through the package.
+- [ ] **Duo / foldable iPhone support.** Responsive, per-app page/screen work:
+  hinge handling via CSS `@media (horizontal-viewport-segments: 2)` / the Viewport
+  Segments API, safe areas, two-pane layouts. The atoms stay responsive already, so
+  nothing to change in `@ccatto/ui` — the only candidate for the package is a
+  reusable fold-aware `SplitLayoutCatto`, and only if 2+ apps need the identical
+  one. See [MOBILE-FOLDABLE.md](MOBILE-FOLDABLE.md) for the approach and per-app
+  checklist. Do the screen work in each app (rleaguez, pickle-paddle) as needed.
+
 ## Findings to file against `catto-packages` (sister repo)
 
 The template patches above paper over real package gaps. Open issues / track in `catto-packages`:
