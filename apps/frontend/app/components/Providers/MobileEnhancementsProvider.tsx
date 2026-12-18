@@ -5,6 +5,7 @@
  *
  * Provides native-only enhancements that improve the mobile experience:
  * - Keyboard auto-dismiss on scroll
+ * - iOS keyboard "Done" accessory bar
  * - Safe area handling (already in CSS)
  *
  * Does nothing on web.
@@ -27,6 +28,7 @@ export function MobileEnhancementsProvider({
   // Configure keyboard behavior for native apps
   useKeyboardDismiss({
     scrollDismiss: true, // Hide keyboard when user scrolls
+    accessoryBar: true, // Show the iOS "Done" bar above the keyboard
   });
 
   return <>{children}</>;
