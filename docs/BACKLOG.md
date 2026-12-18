@@ -75,13 +75,15 @@ Both are **app-level** by design — neither is a `@ccatto/ui` change.
   `MobileEnhancementsProvider` in `apps/frontend/app/providers.tsx`. No-op on web
   and Android. Each forked/sister app that has its own keyboard setup still needs
   the same one line there — it does **not** come through the package.
-- [ ] **Duo / foldable iPhone support.** Responsive, per-app page/screen work:
-  hinge handling via CSS `@media (horizontal-viewport-segments: 2)` / the Viewport
-  Segments API, safe areas, two-pane layouts. The atoms stay responsive already, so
-  nothing to change in `@ccatto/ui` — the only candidate for the package is a
-  reusable fold-aware `SplitLayoutCatto`, and only if 2+ apps need the identical
-  one. See [MOBILE-FOLDABLE.md](MOBILE-FOLDABLE.md) for the approach and per-app
-  checklist. Do the screen work in each app (rleaguez, pickle-paddle) as needed.
+- [x] **Duo / foldable iPhone support — baseline plumbing.** Shipped in the template:
+  `viewport-fit=cover` (`app/[locale]/layout.tsx`), a local fold-aware
+  `SplitLayoutCatto` primitive, a `useViewportSegments` hook, Tailwind `fold:` /
+  `fold-vertical:` variants + `safe-*` utilities (`app/ui/global.css`), and a
+  `/foldable-demo` reference route. See [MOBILE-FOLDABLE.md](MOBILE-FOLDABLE.md).
+  - [ ] *Per-app, per-screen:* choose which screens become two-pane and apply
+    `SplitLayoutCatto` there — still done in each app (rleaguez, pickle-paddle).
+  - [ ] *Sister repo (`catto-packages`):* consider promoting `SplitLayoutCatto` to
+    `@ccatto/ui` once a second app needs the identical layout.
 
 ## Findings to file against `catto-packages` (sister repo)
 

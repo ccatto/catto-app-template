@@ -97,6 +97,15 @@
     "getStarted": "Get Started",
     "learnMore": "Learn More"
   },
+  "foldableDemo": {
+    "title": "Foldable layout demo",
+    "description": "Open this page on a dual-screen or foldable device (or the Surface Duo profile in Chrome DevTools) to see the layout span the hinge.",
+    "statusSingle": "Single screen — showing one column.",
+    "statusSpanning": "Spanning the fold ({orientation}) across {count} segments — showing two panes.",
+    "listTitle": "Items",
+    "detailTitle": "Details",
+    "detailBody": "On a foldable, this pane sits on the second segment, across the hinge from the list. On a normal screen it stacks below."
+  },
   "errors": {
     "notFound": "Page not found",
     "defaultSubtitle": "Something went wrong",
