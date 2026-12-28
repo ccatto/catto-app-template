@@ -124,6 +124,20 @@ export default async function LocaleLayout({
           }}
         />
         {/*
+          iOS landscape "horizontal flicker" fix. In the native Capacitor app only,
+          lock the viewport (maximum-scale=1, user-scalable=no) so rotating to
+          landscape can't trigger a WKWebView viewport/scale oscillation. Gated on
+          Capacitor.isNativePlatform() so the WEB build keeps pinch-zoom (the
+          `export const viewport` above stays unlocked). See
+          docs/MOBILE-LANDSCAPE-FLICKER.md.
+        */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){var v=document.querySelector('meta[name=viewport]');if(!v){v=document.createElement('meta');v.setAttribute('name','viewport');document.head.appendChild(v);}v.setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');}}catch(e){}",
+          }}
+        />
+        {/*
           TODO (go-live): Google Analytics 4. Set NEXT_PUBLIC_GA_MEASUREMENT_ID
           in your env (format G-XXXXXXXXXX), then uncomment the snippet below.
           Prefer next/script with strategy="afterInteractive" so it doesn't block render.

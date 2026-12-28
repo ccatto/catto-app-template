@@ -5,14 +5,15 @@ Capacitor wrapper for shipping your app to iOS and Android.
 ## Quick Start
 
 ```bash
-# Build the mobile app (frontend + sync)
-yarn build
+# One-command production build: build web → sync → open Xcode / Android Studio
+# (run from the repo root). See ../../scripts/README.md.
+yarn build:prod:ios
+yarn build:prod:android
 
-# Open iOS in Xcode
-yarn ios:open
-
-# Run on iOS simulator
-yarn ios:run
+# Or the lower-level steps:
+yarn build       # build frontend + sync
+yarn ios:open    # open iOS in Xcode
+yarn ios:run     # run on iOS simulator
 ```
 
 ## Commands
@@ -69,6 +70,10 @@ mobile/
 - **Web dev**: Use `yarn dev:frontend` from root (uses standard Next.js config)
 - **Mobile testing**: Build mobile (`yarn build`) then run in Xcode
 - **Debugging**: Use Safari Developer Tools with iOS Simulator
+- **Landscape flicker**: The template locks the viewport in the native app to prevent
+  an iOS WKWebView landscape oscillation. This disables **pinch-zoom in the native
+  app** (web is unaffected). If you need native pinch-zoom back, see the trade-off and
+  fallback in [`docs/MOBILE-LANDSCAPE-FLICKER.md`](../../docs/MOBILE-LANDSCAPE-FLICKER.md).
 
 ## Next Steps
 
