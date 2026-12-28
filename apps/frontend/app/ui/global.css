@@ -98,7 +98,18 @@
   }
 
   body {
-    @apply bg-catto-bg-default font-montserrat text-catto-text-default relative m-0 flex min-h-screen w-full flex-col overflow-x-hidden antialiased;
+    /* min-h-dvh (dynamic viewport height) rather than min-h-screen (100vh) so the
+       shell tracks the live viewport as iOS browser chrome shows/hides and as a
+       foldable folds/unfolds. Keep relative + overflow-x-hidden + w-full (never
+       100vw, never position:absolute) so rotation can't open a horizontal scroll. */
+    @apply bg-catto-bg-default font-montserrat text-catto-text-default relative m-0 flex min-h-dvh w-full flex-col overflow-x-hidden antialiased;
+    /* Match the content box to the visual viewport in landscape: the notch /
+       home-indicator insets move to the sides when rotated, and if the content box
+       disagrees with the visual viewport WKWebView can oscillate ("horizontal
+       flicker"). 0 in portrait, so no visual change there.
+       See docs/MOBILE-LANDSCAPE-FLICKER.md. */
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
   }
 }
 
