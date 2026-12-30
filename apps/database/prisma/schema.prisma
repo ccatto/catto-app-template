@@ -76,7 +76,27 @@ model Session {
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  // Set by Better Auth's admin plugin to the real admin's id while this session
+  // is impersonating another user (@ccatto/react-auth impersonation support).
+  impersonatedBy String?
+
   @@map("session")
+}
+
+/// Audit trail for admin user impersonation (one row per start/stop). Written by
+/// `createPrismaImpersonationAudit` from @ccatto/react-auth; a failed start write
+/// aborts the impersonation so there is never an un-audited session.
+model ImpersonationAudit {
+  id           String   @id @default(cuid())
+  action       String // 'start' | 'stop'
+  realAdminId  String
+  targetUserId String
+  reason       String?
+  createdAt    DateTime @default(now())
+
+  @@index([realAdminId])
+  @@index([targetUserId])
+  @@map("impersonation_audit")
 }
 
 model Account {
