@@ -17,6 +17,7 @@
 import { prisma } from '@ccatto-app/database';
 import {
   createCattoAuth,
+  createPrismaImpersonationAudit,
   type CattoAuthServerConfig,
 } from '@ccatto/react-auth/server';
 import { log } from '../app/lib/logger';
@@ -48,8 +49,11 @@ function buildSocialProviders(): CattoAuthServerConfig['socialProviders'] {
   return providers;
 }
 
-export const { auth, getEnrichedSession: getEnrichedSessionRaw } =
-  createCattoAuth({
+export const {
+  auth,
+  getEnrichedSession: getEnrichedSessionRaw,
+  getImpersonationContext,
+} = createCattoAuth({
     // Prisma's precisely-typed client isn't structurally assignable to the
     // package's loose `CattoAuthDatabaseClient` (its methods take
     // `Record<string, unknown>` args). Runtime is fine — the adapter only calls
@@ -66,6 +70,25 @@ export const { auth, getEnrichedSession: getEnrichedSessionRaw } =
     socialProviders: buildSocialProviders(),
 
     session: { expiresInSeconds: TOKEN_EXPIRY_SECONDS },
+
+    // User impersonation (admin "View as user"). OFF unless ENABLE_IMPERSONATION
+    // is "true". Requires Session.impersonatedBy + the ImpersonationAudit table
+    // (both in the Prisma schema). Only platform/super admins may impersonate;
+    // email/password/sign-in-method/delete are blocked while impersonating; every
+    // start/stop is written to ImpersonationAudit (a failed start write aborts the
+    // start). See the @ccatto/react-auth README.
+    impersonation: {
+      enabled: process.env.ENABLE_IMPERSONATION === 'true',
+      impersonatorRoles: ['platform_admin', 'super_admin'],
+      allowImpersonatingAdmins: false,
+      audit: createPrismaImpersonationAudit(
+        // Loose cast for the same reason as `database` above — Prisma's precise
+        // client isn't structurally assignable to the package's minimal shape.
+        prisma as unknown as Parameters<
+          typeof createPrismaImpersonationAudit
+        >[0],
+      ),
+    },
 
     // Domain enrichment: attach the user's role (and freshest image).
     // TODO: extend with your own fields (organizations, permissions, etc.).

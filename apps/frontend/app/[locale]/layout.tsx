@@ -5,9 +5,12 @@ import { notFound } from 'next/navigation';
 import cn from 'clsx';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
+import { headers } from 'next/headers';
 import { locales, type Locale } from '../../i18n';
 import '@ui/global.css';
+import { getImpersonationContext } from '../../lib/auth-better';
 import HeaderCatto from '../components/HeaderCatto/HeaderCatto';
+import ImpersonationBannerClient from '../components/Impersonation/ImpersonationBannerClient';
 import MobileNavCatto from '../components/NavCatto/MobileNavCatto';
 import { Providers } from '../providers';
 import { montserrat, urbanist } from '../ui/fonts';
@@ -99,6 +102,17 @@ export default async function LocaleLayout({
 
   const messages = await getMessages();
 
+  // Impersonation banner: only when the feature is on AND the current session is
+  // impersonating. getImpersonationContext returns the effective (target) user.
+  let impersonatingName: string | null = null;
+  if (process.env.ENABLE_IMPERSONATION === 'true') {
+    const impCtx = await getImpersonationContext(await headers());
+    if (impCtx.isImpersonating) {
+      const u = impCtx.user as { name?: string | null; email?: string } | null;
+      impersonatingName = u?.name ?? u?.email ?? 'user';
+    }
+  }
+
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
@@ -167,6 +181,9 @@ export default async function LocaleLayout({
         <NextIntlClientProvider messages={messages}>
           <Providers>
             <HeaderCatto />
+            {impersonatingName && (
+              <ImpersonationBannerClient userName={impersonatingName} />
+            )}
             <main className={cn('min-h-screen', 'pb-20 lg:pb-0')}>
               {children}
             </main>
