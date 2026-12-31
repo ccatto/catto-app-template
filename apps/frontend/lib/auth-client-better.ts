@@ -11,6 +11,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { createAuthClient } from 'better-auth/react';
+import { adminClient } from 'better-auth/client/plugins';
 
 // =============================================================================
 // Types
@@ -54,6 +55,10 @@ export const authClient: ReturnType<typeof createAuthClient> = createAuthClient(
   fetchOptions: {
     credentials: 'include',
   },
+  // adminClient() exposes admin.impersonateUser / admin.stopImpersonating, used
+  // by the impersonation actions (lib/impersonation-actions.ts). The server only
+  // honors them when ENABLE_IMPERSONATION is on.
+  plugins: [adminClient()],
 });
 
 // =============================================================================
